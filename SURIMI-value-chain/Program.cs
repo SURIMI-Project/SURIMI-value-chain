@@ -15,6 +15,8 @@ namespace SURIMI_value_chain
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.ConfigureOpenTelemetry();
+
             builder.Services.AddSingleton<IBlobStore>(sp =>
             {
                 // if AWS_ACCESS_KEY_ID is set, use MinIO
@@ -68,13 +70,6 @@ namespace SURIMI_value_chain
             var logger = app.Services.GetRequiredService<ILogger<Program>>();
 
             app.Services.GetRequiredService<VaultService>().LoadVaultSecretsInEnvironmentVariables();
-
-            logger.LogInformation("============================= Logging All Environment Variables =============================");
-            foreach (System.Collections.DictionaryEntry envVar in Environment.GetEnvironmentVariables())
-            {
-                logger.LogInformation("{Key}: {Value}", envVar.Key, envVar.Value);
-            }
-            logger.LogInformation("============================= End of Environment Variables =============================");
 
             logger.LogInformation("Value-chain running.......................");
             app.Run();
